@@ -1,0 +1,3 @@
+# Runtime deps for the Vercel Python serverless function (api/webhook.py).
+# Pillow renders the shareable verdict card image (assets/make_card.py).
+Pillow==10.2.0
