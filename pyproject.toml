@@ -1,5 +1,19 @@
 # Vercel Python entrypoint for the tracklizard Telegram webhook.
+
 # Vercel requires this declaration (PYTHON_ENTRYPOINT_NOT_FOUND otherwise):
+
 # the serverless function is api/webhook.py, handler class (BaseHTTPRequestHandler).
+
+# Runtime dependencies (PEP 621): the Vercel Python runtime installs these
+# for the entrypoint-based function. Pillow renders the shareable verdict
+# card image (api/assets/make_card.py). requirements.txt declares the same
+# pin; keep both in sync.
+
+[project]
+name = "tracklizard"
+version = "0.1.0"
+dependencies = ["Pillow==10.2.0"]
+
 [tool.vercel]
+
 entrypoint = "api.webhook:handler"
