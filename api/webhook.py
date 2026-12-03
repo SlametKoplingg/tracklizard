@@ -826,6 +826,16 @@ def _import_make_card(path):
     return mod
 
 
+def _make_card_bases():
+    """Kandidat direktori make_card.py (dipakai loader + diagnosa)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return (os.path.join(here, "assets"),
+            os.path.join(here, "..", "bot", "assets"),
+            os.path.join(here, "..", "assets"),
+            os.path.join(os.getcwd(), "bot", "assets"),
+            os.path.join(os.getcwd(), "assets"))
+
+
 def _load_make_card():
     """Import make_card.py (di luar api/, ikut bundle via
     vercel.json includeFiles). Pilih salinan yang duduk di sebelah
@@ -835,14 +845,8 @@ def _load_make_card():
     ../bot/assets, ../assets, lalu fallback berbasis cwd. Kalau
     tidak ada salinan lengkap, pakai salinan mana pun yang ada.
     Kembalikan modul, atau None."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    bases = (os.path.join(here, "assets"),
-             os.path.join(here, "..", "bot", "assets"),
-             os.path.join(here, "..", "assets"),
-             os.path.join(os.getcwd(), "bot", "assets"),
-             os.path.join(os.getcwd(), "assets"))
     paths = [os.path.normpath(os.path.join(b, "make_card.py"))
-             for b in bases]
+             for b in _make_card_bases()]
     for path in paths:
         if (os.path.isfile(path) and os.path.isfile(
                 os.path.join(os.path.dirname(path),
@@ -854,10 +858,15 @@ def _load_make_card():
     return None
 
 
+# Error render terakhir (untuk diagnosa di try_send_card).
+_LAST_RENDER_ERROR = ""
+
+
 def build_card_png(result):
     """Verdict result -> byte PNG kartu (desain user), atau None.
     Logika harga/change sama seperti driver polling lama (poll_test.py):
     ambil dari evidence, kalau tidak ada, satu call simple_price."""
+    global _LAST_RENDER_ERROR
     mc = _load_make_card()
     if mc is None:
         return None
@@ -896,7 +905,8 @@ def build_card_png(result):
                      tmp)
         with open(tmp, "rb") as f:
             return f.read()
-    except Exception:
+    except Exception as e:
+        _LAST_RENDER_ERROR = "%s: %s" % (type(e).__name__, e)
         return None
     finally:
         try:
@@ -958,21 +968,66 @@ def format_photo_caption(result, lang, state=None, new_badges=None):
     return text[:CAPTION_LIMIT]
 
 
+def _write_card_debug(text):
+    """Tulis diagnosa kegagalan kartu ke Blob (teks saja, publik).
+    Tidak pernah melempar — diagnosa tidak boleh merusak balasan."""
+    if not isinstance(STORE, BlobStore):
+        return
+    try:
+        STORE.put_blob("tracklizard/debug/last-card-error.txt",
+                       text.encode("utf-8"), "text/plain")
+    except Exception:
+        pass
+
+
 def try_send_card(chat_id, result, lang, state, new_badges):
     """Kartu vonis -> payload sendPhoto, atau None (fallback ke teks).
-    Syarat: STORE harus BlobStore (token + store_base terpasang)."""
+    Syarat: STORE harus BlobStore (token + store_base terpasang).
+    Kalau gagal, tulis diagnosa singkat (stage + error) ke Blob
+    tracklizard/debug/last-card-error.txt — balasan user tidak berubah."""
     if not isinstance(STORE, BlobStore):
         return None
     try:
+        mc = _load_make_card()
+        if mc is None:
+            here = os.path.dirname(os.path.abspath(__file__))
+            root = os.path.dirname(here)
+            checked = "; ".join(
+                "%s:mc=%s,bg=%s" % (
+                    os.path.relpath(b, root),
+                    "yes" if os.path.isfile(
+                        os.path.join(b, "make_card.py")) else "no",
+                    "yes" if os.path.isfile(
+                        os.path.join(b, "card-background.jpg")) else "no")
+                for b in _make_card_bases())
+            _write_card_debug(
+                "stage=loader-returned-none\n"
+                "checked: %s\n"
+                "time=%s" % (checked,
+                             datetime.now(timezone.utc).isoformat()))
+            return None
         png = build_card_png(result)
         if not png:
+            _write_card_debug(
+                "stage=render-failed\n"
+                "error=%s\n"
+                "time=%s" % (_LAST_RENDER_ERROR,
+                             datetime.now(timezone.utc).isoformat()))
             return None
         ts = int(datetime.now(timezone.utc).timestamp())
         key = "tracklizard/cards/%s-%d.png" % (chat_id, ts)
         url = STORE.put_blob(key, png, "image/png")
         if not url:
+            _write_card_debug(
+                "stage=put-blob-falsy\n"
+                "time=%s" % datetime.now(timezone.utc).isoformat())
             return None
-    except Exception:
+    except Exception as e:
+        _write_card_debug(
+            "stage=exception\n"
+            "error=%s: %s\n"
+            "time=%s" % (type(e).__name__, e,
+                         datetime.now(timezone.utc).isoformat()))
         return None
     _, markup = format_reply(result, lang, state, new_badges)
     payload = {"method": "sendPhoto", "chat_id": chat_id, "photo": url,
