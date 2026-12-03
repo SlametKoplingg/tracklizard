@@ -3,17 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Long Tail Claim Verifier — Check Crypto Claims with Live Data</title>
+  <title>agenttrueai — Check Crypto Claims with Live Data</title>
   <meta name="description" content="Crypto claim verifier agent: paste a claim, check live numbers from CoinGecko, and get a verdict — TRUE / FALSE / MISLEADING / UNVERIFIABLE — with the evidence.">
+  <meta name="theme-color" content="#060a13">
+  <meta name="color-scheme" content="dark">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" href="fonts/Bebas-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">✓</span>
+        <img class="brand-logo" src="logo.png" alt="agenttrueai logo">
         <div>
-          <strong>Long Tail Claim Verifier</strong>
+          <strong>agenttrueai</strong>
           <span class="brand-sub">Crypto claim verifier agent</span>
         </div>
       </div>
@@ -39,7 +44,7 @@
       <p class="feed-meta" id="feed-meta">Loading feed…</p>
     </section>
 
-    <section class="checker" id="cek-klaim" aria-labelledby="checker-title">
+    <section class="checker reveal" id="cek-klaim" aria-labelledby="checker-title">
       <h2 id="checker-title">Check your own claim</h2>
       <p class="section-note">
         Paste a claim or an X post — for example “Bitcoin price is above $50,000” or
@@ -62,7 +67,7 @@
       </div>
     </section>
 
-    <section class="feed" id="feed" aria-labelledby="feed-title">
+    <section class="feed reveal" id="feed" aria-labelledby="feed-title">
       <div class="feed-head">
         <h2 id="feed-title">Verified claims feed</h2>
         <div class="filters" role="group" aria-label="Filter by verdict">
@@ -78,7 +83,7 @@
       <p class="feed-error" id="feed-error" hidden>Failed to load feed.json. Make sure feed.json is in the same folder as this page.</p>
     </section>
 
-    <section class="how" id="cara-kerja" aria-labelledby="how-title">
+    <section class="how reveal" id="cara-kerja" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
       <ol class="steps">
         <li>
@@ -110,7 +115,7 @@
     <div class="wrap footer-inner">
       <p><strong>Data by CoinGecko API</strong></p>
       <p>
-        Long Tail Claim Verifier — built for the CoinGecko “Long Tail” Hackathon (Superteam),
+        agenttrueai — built for the CoinGecko “Long Tail” Hackathon (Superteam),
         AI Agents track. Engine:
         <a href="https://www.kaggle.com/code/slametkoplingg/long-tail-claim-verifier-v1" target="_blank" rel="noopener">Kaggle kernel</a>.
         Built by Enryo (<a href="https://x.com/oxenryo" target="_blank" rel="noopener">@oxenryo</a>).

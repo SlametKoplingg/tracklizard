@@ -183,3 +183,80 @@
 
   loadFeed();
 })();
+
+/* ===== Motion layer (append at end of app.js) ===== */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- 1. Staggered cards + animated confidence bars --- */
+  var cardsEl = document.getElementById('cards');
+  function enhanceCards() {
+    var cards = cardsEl.querySelectorAll('.card');
+    cards.forEach(function (card, i) {
+      var idx = Math.min(i, 14);               // cap total stagger time
+      card.style.setProperty('--i', idx);
+      if (reduce) return;
+      var fill = card.querySelector('.conf-fill');
+      if (!fill) return;
+      var target = fill.style.width || '0%';   // inline width from cardHtml()
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      void fill.offsetWidth;                   // force reflow
+      fill.style.transition = '';              // back to CSS transition
+      fill.style.transitionDelay = (idx * 70 + 250) + 'ms';
+      requestAnimationFrame(function () { fill.style.width = target; });
+    });
+  }
+  if (cardsEl) {
+    new MutationObserver(enhanceCards).observe(cardsEl, { childList: true });
+    enhanceCards(); // in case cards were already rendered
+  }
+
+  /* --- 2. Count-up stats --- */
+  function countUp(el, to) {
+
+    var dur = 1100, start = null;
+    el._busy = true;
+    el.dataset.done = String(to);
+    function frame(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(to * eased));
+      if (p < 1) { requestAnimationFrame(frame); }
+      else { el._busy = false; }
+    }
+    requestAnimationFrame(frame);
+  }
+  ['stat-total', 'stat-benar', 'stat-salah', 'stat-menyesatkan', 'stat-tdv']
+    .forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      function onChange() {
+        if (el._busy) return;
+        var txt = el.textContent.trim();
+        if (!/^\d+$/.test(txt) || el.dataset.done === txt) return;
+        if (reduce) { el.dataset.done = txt; return; }
+        countUp(el, parseInt(txt, 10));
+      }
+      new MutationObserver(onChange)
+        .observe(el, { childList: true, characterData: true, subtree: true });
+      onChange();
+    });
+
+  /* --- 3. Scroll reveal --- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
