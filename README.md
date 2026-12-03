@@ -1,11 +1,67 @@
-# tracklizard — Telegram bot (CoinGecko Long Tail claim verifier)
+# agenttrueai — Long Tail Claim Verifier (tracklizard)
 
-Bot Telegram untuk agen verifikator klaim kripto. User kirim klaim ke
-[@tracklizard_bot](https://t.me/tracklizard_bot), bot membalas vonis
-BENAR / SALAH / MENYESATKAN / TIDAK_DAPAT_DIVERIFIKASI + skor
-kepercayaan + penjelasan (ID + EN) + bukti dari data live CoinGecko.
+An AI agent that verifies crypto claims against live CoinGecko data. Send any
+claim — the agent checks it against real market data and returns a verdict
+(**TRUE** / **FALSE** / **MISLEADING** / **UNVERIFIABLE**) with a confidence
+score, a short explanation, and the evidence behind it.
 
-## Perintah (final, user 2 Des 20:14 + 20:16 WIB — TANPA /claim)
+- **Live website:** https://tracklizard.vercel.app/site/
+- **Telegram bot:** [@tracklizard_bot](https://t.me/tracklizard_bot)
+- **Demo video (2:19):** https://youtu.be/aki8P31crAg
+- **Pitch deck:** [docs/tracklizard-pitch-deck.pptx](docs/tracklizard-pitch-deck.pptx)
+
+Built for the **CoinGecko Long Tail Hackathon — AI Agents track
+(Superteam)**. Submitted 3 Dec 2026; winners announced 22 Dec 2026.
+
+Data by CoinGecko API.
+
+## Screenshots
+
+![Claim checker and verified claims feed on the live website](docs/screenshots/01-website-checker.png)
+
+_Check your own claim on the live website — the verified claims feed sits
+right below it._
+
+![Shareable verdict card](docs/screenshots/02-verdict-card.png)
+
+_Every verdict comes as a shareable card with the live price, the source,
+and the confidence score._
+
+![Live feed results](docs/screenshots/03-feed-results.png)
+
+_Live feed results: 12 claims checked — 4 TRUE, 6 FALSE, 0 MISLEADING,
+2 UNVERIFIABLE._
+
+## How it works
+
+1. A user sends a claim — on the website or to [@tracklizard_bot](https://t.me/tracklizard_bot) on Telegram.
+2. The engine looks up the claim's subject in live CoinGecko data (price,
+   market cap, 24h change, all-time high).
+3. It returns a verdict — TRUE, FALSE, MISLEADING, or UNVERIFIABLE — with
+   a confidence score, a short explanation, and the evidence it used.
+
+Example: "Solana is below $1" → **FALSE, 90% confidence** — the live SOL
+price was $71.15 at check time.
+
+## How CoinGecko API is used
+
+CoinGecko API is the core evidence source for every verdict — nothing is
+verified from memory or guesswork. The engine queries live prices, market
+caps, 24h changes, and all-time highs for the token in the claim, and the
+verdict is grounded in the numbers the API returns. Tokenized stocks
+(AAPLx, TSLAx) are checked the same way. The live deployment runs on a
+CoinGecko Analyst plan (until 31 Dec 2026).
+
+Data by CoinGecko API.
+
+## How Solana is used
+
+The agent verifies claims about Solana tokens and Solana tokenized stocks —
+AAPLx and TSLAx (xStocks on Solana) — using live SOL and Solana-ecosystem
+market data from CoinGecko. The demo feed includes Solana claims, and the
+onchain data source is Solana's network (CoinGecko network ID `solana`).
+
+## Telegram bot
 
 ```
 start   - Start tracklizard
@@ -17,124 +73,113 @@ lang    - Choose language (EN/ID/ZH/JA)
 profile - See your XP, level, and badges
 ```
 
-Pesan teks biasa juga dicek langsung. `/claim` sengaja TIDAK
-diimplementasikan (dicoret user); kalau dikirim, bot mengarahkan ke
-`/check`. Bahasa balasan mengikuti pilihan `/lang`; kalau belum
-dipilih, default Inggris. Penjelasan vonis
-berasal dari engine (ID + EN di v1); untuk ZH/JA tampil penjelasan
-EN + catatan.
+Plain text messages are checked directly too. There is deliberately no
+`/claim` command — it was removed by design; sending it redirects to
+`/check`. The default reply language is English; `/lang` switches between
+English, Indonesian, Chinese, and Japanese.
 
-## Gamifikasi
+## Gamification
 
-- **XP**: +10 XP tiap cek berhasil (lewat `/check` atau pesan biasa).
-  `/feed`, `/search`, `/lang`, `/profile` tidak memberi XP.
-- **Level**: naik tiap 100 XP — Level 1 dari 0 XP, Level 2 dari 100
-  XP, dst (level = floor(XP/100) + 1).
-- **Badge** (otomatis dari aktivitas, tampil di `/profile`):
-  - 🐣 Cek Pertama — 1 cek
-  - 🔍 Pemburu Klaim — 10 cek
-  - 🕵️ Detektif Klaim — 50 cek
-  - 👑 Master Verifikator — 100 cek
-  - 🔥 Streak 3 Hari — cek 3 hari berurutan
-  - 🔥🔥 Streak 7 Hari — cek 7 hari berurutan
-  Streak dihitung dari tanggal UTC; cek 2x di hari yang sama tidak
-  menambah streak, sehari bolong mereset ke 1.
-- **Kartu vonis shareable**: tiap balasan hasil cek berisi tombol
-  inline "Bagikan ke X" yang membuka X intent tweet dengan ringkasan
-  vonis (vonis + klaim + harga live + kredit). Pesan balasan sendiri
-  adalah kartu terformat (vonis + klaim + bukti + "Data by CoinGecko
-  API"). Kartu gambar (PIL) belum dibuat — butuh hosting gambar
-  (Blob) yang saat ini terblokir juga; jadi upgrade nanti.
+- **XP**: +10 XP per successful check (via `/check` or a plain message).
+  `/feed`, `/search`, `/lang`, and `/profile` give no XP.
+- **Level**: one level per 100 XP — level = floor(XP/100) + 1.
+- **Badges** (automatic, shown in `/profile`):
+  - First Check — 1 check
+  - Claim Hunter — 10 checks
+  - Claim Detective — 50 checks
+  - Master Verifier — 100 checks
+  - 3-Day Streak — checks on 3 consecutive days
+  - 7-Day Streak — checks on 7 consecutive days
+  Streaks count by UTC date; two checks on the same day do not add to a
+  streak, and a missed day resets it to 1.
+- **Shareable verdict card**: every check reply includes an inline
+  "Share on X" button that opens an X intent with a verdict summary
+  (verdict + claim + live price + credit).
 
-## Struktur
+## Quick start (local)
+
+```bash
+git clone https://github.com/SlametKoplingg/tracklizard.git
+cd tracklizard
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in your own keys, see below
+python3 test_local.py --mock   # no network needed
+python3 test_local.py --live   # uses COINGECKO_API_KEY (see below)
+```
+
+Environment variables (see `.env.example` — placeholders only, never
+commit real keys; a leaked key disqualifies the entry):
+
+- `COINGECKO_API_KEY` — CoinGecko API key used by the engine. For
+  `test_local.py --live`, the key is read from `~/.coingecko/credentials`
+  (mode 600) and set in-process only; it is never printed.
+- `TELEGRAM_BOT_TOKEN` — bot token, used only by local tooling
+  (setWebhook helper, polling tests). The deployed webhook never holds
+  the token.
+- `BLOB_READ_WRITE_TOKEN` + `BLOB_STORE_BASE` — Vercel Blob storage for
+  persistent per-user state (XP, badges, language). Without them the
+  webhook falls back to in-memory state, which is lost when the
+  serverless instance is recycled.
+
+## Deploy (Vercel)
+
+1. Create a Vercel project named `tracklizard` from this folder.
+2. Set env var `COINGECKO_API_KEY` (type **sensitive**, target
+   **production**) with your CoinGecko Analyst key.
+3. Create a Vercel Blob store named `tracklizard` and set env vars
+   `BLOB_READ_WRITE_TOKEN` + `BLOB_STORE_BASE` (type **sensitive**,
+   target **production**) so XP, badges, and language persist.
+4. Deploy. The webhook URL is `https://tracklizard.vercel.app/api/webhook`.
+5. Point Telegram at the webhook:
+
+```bash
+python3 telegram.py setwebhook --url https://tracklizard.vercel.app/api/webhook
+python3 telegram.py getwebhookinfo
+```
+
+6. Health check: GET `https://tracklizard.vercel.app/api/webhook` must
+   answer `{"ok": true, "bot": "tracklizard"}`.
+
+## Architecture
 
 ```
 api/
-  webhook.py                 # handler Vercel (BaseHTTPRequestHandler)
-  claim_verifier_kernel.py   # engine, salinan verbatim dari kernel/
-  feed.json                  # snapshot feed v6 (12 vonis) buat /feed & /search
-vercel.json                  # maxDuration 60 dtk untuk webhook
-test_local.py                # tes lokal (mock + live)
-TEST-REPORT.md               # hasil tes
+  webhook.py                 # Vercel serverless handler (BaseHTTPRequestHandler)
+  claim_verifier_kernel.py   # verification engine (verbatim copy of kernel/)
+  feed.json                  # feed snapshot v6 (12 verdicts) for /feed & /search
+site/
+  index.html, app.js, styles.css, feed.json   # live website
+vercel.json                  # maxDuration 60s for the webhook
+test_local.py                # local tests (mock + live)
+TEST-REPORT.md               # test results
+docs/
+  tracklizard-pitch-deck.pptx
+  screenshots/               # screenshots used in this README
 ```
 
-## Cara kerja webhook
+How the webhook works: Telegram POSTs updates to
+`https://tracklizard.vercel.app/api/webhook`. The handler runs the engine
+(`verify_claim`) and replies by answering that same HTTP POST with JSON
+`{"method": "sendMessage", "chat_id": ..., "text": ...}` — the official
+Telegram Bot API webhook reply. One reply = one method call; the share
+button is sent as `reply_markup` in that reply.
 
-- Telegram POST update ke `https://tracklizard.vercel.app/api/webhook`.
-- Handler menjalankan engine (`verify_claim`) lalu membalas dengan
-  cara membalas HTTP POST itu dengan JSON
-  `{"method": "sendMessage", "chat_id": ..., "text": ...}` — cara
-  resmi Telegram Bot API untuk webhook. Satu balasan = satu method
-  call; tombol share dikirim sebagai `reply_markup` di balasan itu.
-- **Fungsi ini tidak pernah memegang token bot.** Tidak ada token di
-  env var Vercel. Token hanya dipakai dari VM untuk `setWebhook`
-  (lewat konektor `custom.telegram-bot-tracklizard`).
+State: serverless functions are stateless, so per-user state lives
+outside the function — one private JSON per user in Vercel Blob at
+`tracklizard/users/<chat_id>.json` (when the Blob env vars are set),
+falling back to in-memory state otherwise.
 
-## Penyimpanan state (XP/badge/lang)
+## Live status (3 Dec 2026)
 
-Fungsi serverless itu stateless, jadi state per user disimpan di luar:
+- Website **live**: https://tracklizard.vercel.app/site/
+- Webhook **live**: https://tracklizard.vercel.app/api/webhook
+  (`getWebhookInfo` verified, 0 pending updates).
+- Vercel Blob store `tracklizard` created; XP, badges, and language
+  persist per user.
+- 7 commands live in BotFather; mock and live local tests pass with
+  0 failures (see `TEST-REPORT.md`).
 
-- **Vercel Blob** (dipakai kalau env var `BLOB_READ_WRITE_TOKEN` +
-  `BLOB_STORE_BASE` diset): satu JSON private per user di
-  `tracklizard/users/<chat_id>.json`. Kode backend sudah ditulis di
-  `api/webhook.py` (`BlobStore`) tapi **BELUM terverifikasi live**
-  (store belum dibuat — lihat blocker di bawah).
-- **MemoryStore** (fallback kalau token Blob tidak diset): state hanya
-  di memori instance. XP bisa hilang kalau instance didaur ulang —
-  `/profile` menampilkan catatan itu dengan jujur.
+## Attribution
 
-## Deploy
-
-1. Buat project Vercel bernama `tracklizard` dari folder ini.
-2. Pasang env var `COINGECKO_API_KEY` (type **sensitive**, target
-   **production**) dengan Analyst key CoinGecko. Key bocor =
-   diskualifikasi hackathon. Nilai key tidak ada di repo ini.
-3. Buat Vercel Blob store, pasang env var `BLOB_READ_WRITE_TOKEN` +
-   `BLOB_STORE_BASE` (type **sensitive**, target **production**)
-   supaya XP/badge/lang persisten.
-4. Deploy. URL webhook: `https://tracklizard.vercel.app/api/webhook`.
-5. Dari VM, pasang webhook Telegram:
-
-```bash
-python3 ~/workspace/custom-connectors/custom.telegram-bot-tracklizard/bin/telegram.py setwebhook --url https://tracklizard.vercel.app/api/webhook
-python3 ~/workspace/custom-connectors/custom.telegram-bot-tracklizard/bin/telegram.py getwebhookinfo
-```
-
-6. Cek health: buka `https://tracklizard.vercel.app/api/webhook`
-   (GET) — harus jawab `{"ok": true, "bot": "tracklizard"}`.
-
-## Tes
-
-Lokal (mock, tanpa jaringan) dan live (pakai key dari
-`~/.coingecko/credentials` — dibaca di dalam proses, tidak pernah
-di-print):
-
-```bash
-python3 test_local.py --mock
-python3 test_local.py --live
-```
-
-Tes live ke bot: chat [@tracklizard_bot](https://t.me/tracklizard_bot),
-kirim misal `Harga Solana di bawah $1` — harus dibalas vonis SALAH
-dengan harga live SOL + tombol share + "+10 XP".
-
-## Status deploy (2 Des 2026)
-
-- Webhook selesai ditulis + dites lokal (mock dan live lolos 0 gagal,
-  lihat `TEST-REPORT.md`): 7 perintah jalan, XP/badge/streak,
-  tombol share, 4 bahasa.
-- **BLOCKER: deploy Vercel belum bisa.** Konektor Vercel jawab 403
-  team scope `dendriyanto666-1822` (teamId
-  `team_M6WORplUY2D4PoGEeSdtIeo5`) saat `list_projects`; tool
-  `authorize_team_access` tidak ada di daftar tool konektor, dan
-  tidak ada Vercel CLI mandiri di VM (yang ada hanya wrapper MCP).
-  Yang dibutuhkan: user menyetujui akses tim Vercel (atau deploy dari
-  akun yang scope-nya sudah aktif), lalu langkah deploy 1–6 di atas
-  bisa jalan. Pembuatan Blob store (langkah 3) ikut terblokir hal
-  yang sama + butuh persetujuan user karena itu layanan baru.
-- `setWebhook` dan `getWebhookInfo` sudah ditambahkan ke helper
-  tracklizard; `getWebhookInfo` terverifikasi (belum ada webhook,
-  `url: ""`, 0 pending update). `setWebhook` menunggu URL Vercel
-  hidup — sengaja belum dipasang ke URL yang belum ada.
-- Perintah di BotFather SUDAH dipasang user (7 perintah, "Success!
-  Command list updated" 20:19 WIB) — tinggal webhook-nya hidup.
+Data by CoinGecko API.
