@@ -426,7 +426,8 @@ class BlobStore:
     def _headers(self):
         return {"Authorization": "Bearer " + self.token,
                 "Content-Type": "application/json",
-                "x-api-version": "7"}
+                "x-api-version": "7",
+                "x-add-random-suffix": "0"}
 
     def _key(self, chat_id):
         return "tracklizard/users/%s.json" % chat_id
@@ -464,7 +465,8 @@ class BlobStore:
         url = "https://blob.vercel-storage.com/%s" % key
         headers = {"Authorization": "Bearer " + self.token,
                    "Content-Type": content_type,
-                   "x-api-version": "7"}
+                   "x-api-version": "7",
+                   "x-add-random-suffix": "0"}
         try:
             req = urllib.request.Request(url, data=data, headers=headers,
                                          method="PUT")
@@ -816,19 +818,37 @@ _CARD_SYMBOLS = {"bitcoin": "BTC", "solana": "SOL",
                  "apple-xstock": "AAPLx", "tesla-xstock": "TSLAx"}
 
 
+def _import_make_card(path):
+    spec = importlib.util.spec_from_file_location(
+        "tracklizard_make_card", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _load_make_card():
-    """Import assets/make_card.py (di luar api/, ikut bundle via
-    vercel.json includeFiles). Kembalikan modul, atau None."""
+    """Import make_card.py (di luar api/, ikut bundle via
+    vercel.json includeFiles). Pilih salinan yang duduk di sebelah
+    file aset kartu (card-background.jpg, logo.png, fonts/) — di
+    repo, salinan lengkapnya ada di bot/assets/, sementara
+    assets/ atas hanya berisi make_card.py tanpa aset. Kalau tidak
+    ada salinan lengkap, pakai salinan mana pun yang ada.
+    Kembalikan modul, atau None."""
     here = os.path.dirname(os.path.abspath(__file__))
-    for base in (os.path.join(here, "..", "assets"),
-                 os.path.join(os.getcwd(), "assets")):
-        path = os.path.normpath(os.path.join(base, "make_card.py"))
+    bases = (os.path.join(here, "..", "bot", "assets"),
+             os.path.join(here, "..", "assets"),
+             os.path.join(os.getcwd(), "bot", "assets"),
+             os.path.join(os.getcwd(), "assets"))
+    paths = [os.path.normpath(os.path.join(b, "make_card.py"))
+             for b in bases]
+    for path in paths:
+        if (os.path.isfile(path) and os.path.isfile(
+                os.path.join(os.path.dirname(path),
+                             "card-background.jpg"))):
+            return _import_make_card(path)
+    for path in paths:
         if os.path.isfile(path):
-            spec = importlib.util.spec_from_file_location(
-                "tracklizard_make_card", path)
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            return mod
+            return _import_make_card(path)
     return None
 
 
