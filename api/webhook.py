@@ -937,14 +937,82 @@ def handle_update(update, mock=False):
     return send(reply)
 
 
+# ------------------------------------------------------------------ site
+# Static site (/site/*) is served by THIS handler, not by Vercel's
+# static file serving. Why: pyproject.toml declares
+# [tool.vercel] entrypoint = "api.webhook:handler", so Vercel routes
+# EVERY request to this handler (verified live 3 Dec: /site/,
+# /site/index.html and even /nonexistent-xyz all reached do_GET and
+# got the health JSON). Static files in site/ are therefore never
+# served by the platform.
+# The site files live in site/ at the repo root (canonical copy) and are
+# ALSO copied to api/site/ (same directory as this file, guaranteed to
+# be inside the function bundle); vercel.json adds includeFiles
+# "site/**" so the root copy is bundled too. Keep both copies identical.
+SITE_FILES = {
+    "index.html": "text/html; charset=utf-8",
+    "app.js": "text/javascript; charset=utf-8",
+    "styles.css": "text/css; charset=utf-8",
+    "feed.json": "application/json; charset=utf-8",
+}
+
+
+def _site_file_path(name):
+    """Locate a site file inside the function bundle, or None."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for base in (os.path.join(here, "site"),
+                 os.path.join(here, "..", "site")):
+        path = os.path.normpath(os.path.join(base, name))
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def _serve_site_file(handler, name):
+    path = _site_file_path(name)
+    if path is None:
+        body = json.dumps({"ok": False,
+                           "error": "site file not found"}).encode("utf-8")
+        handler.send_response(404)
+        handler.send_header("Content-Type", "application/json")
+        handler.send_header("Content-Length", str(len(body)))
+        handler.end_headers()
+        handler.wfile.write(body)
+        return
+    with open(path, "rb") as f:
+        data = f.read()
+    handler.send_response(200)
+    handler.send_header("Content-Type", SITE_FILES[name])
+    handler.send_header("Content-Length", str(len(data)))
+    handler.end_headers()
+    handler.wfile.write(data)
+
+
+def _serve_json(handler, status, payload):
+    body = json.dumps(payload).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = json.dumps({"ok": True, "bot": BOT_NAME}).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        # /site and /site/ -> index.html; /site/<known file> -> the file.
+        # Anything else keeps the old behaviour (health JSON).
+        path = urllib.parse.urlsplit(self.path).path
+        if path in ("/site", "/site/"):
+            _serve_site_file(self, "index.html")
+            return
+        if path.startswith("/site/"):
+            name = path[len("/site/"):]
+            if name in SITE_FILES:
+                _serve_site_file(self, name)
+                return
+            _serve_json(self, 404, {"ok": False, "error": "not found"})
+            return
+        _serve_json(self, 200, {"ok": True, "bot": BOT_NAME})
 
     def do_POST(self):
         try:
