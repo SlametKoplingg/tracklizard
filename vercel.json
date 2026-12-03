@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/webhook.py":{"maxDuration":60,"includeFiles":"site/**"}}}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/webhook.py":{"includeFiles":["site/**","assets/**"],"maxDuration":60}}}

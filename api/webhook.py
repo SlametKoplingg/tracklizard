@@ -26,12 +26,15 @@ lewat tombol share di balasan.
 """
 
 import html
+import importlib.util
 import json
 import os
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler
 
@@ -422,7 +425,8 @@ class BlobStore:
 
     def _headers(self):
         return {"Authorization": "Bearer " + self.token,
-                "Content-Type": "application/json"}
+                "Content-Type": "application/json",
+                "x-api-version": "7"}
 
     def _key(self, chat_id):
         return "tracklizard/users/%s.json" % chat_id
@@ -451,6 +455,24 @@ class BlobStore:
             return True
         except Exception:
             return False
+
+    def put_blob(self, key, data, content_type):
+        """PUT byte arbitrer ke Blob (mis. PNG kartu vonis).
+        Kembalikan URL publik, atau None kalau gagal."""
+        if not self.token or not self.store_base:
+            return None
+        url = "https://blob.vercel-storage.com/%s" % key
+        headers = {"Authorization": "Bearer " + self.token,
+                   "Content-Type": content_type,
+                   "x-api-version": "7"}
+        try:
+            req = urllib.request.Request(url, data=data, headers=headers,
+                                         method="PUT")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                resp.read()
+            return "%s/%s" % (self.store_base, key)
+        except Exception:
+            return None
 
 
 def _make_store():
@@ -577,7 +599,7 @@ _FEED_CACHE = None
 
 
 def load_feed():
-    """Arsip feed.json engine (snapshot v6, 12 vonis)."""
+    """Arsip feed.json engine (snapshot v7, 12 vonis)."""
     global _FEED_CACHE
     if _FEED_CACHE is None:
         path = os.path.join(os.path.dirname(__file__), "feed.json")
@@ -781,6 +803,165 @@ def format_reply(result, lang, state=None, new_badges=None):
     return "\n".join(lines), markup
 
 
+# ------------------------------------------------------- kartu vonis (foto)
+# Webhook TIDAK PERNAH memegang token bot, jadi kartu tidak bisa dikirim
+# lewat sendPhoto multipart langsung (butuh token). Jalurnya: render kartu
+# dengan make_card.py -> upload PNG ke Blob publik -> balas webhook dengan
+# sendPhoto yang photo-nya URL publik Blob itu. Caption membawa teks vonis
+# yang sama (batas Telegram 1024 karakter). Kalau langkah apa pun gagal
+# (Blob belum dikonfigurasi, render/upload gagal), do_check jatuh kembali
+# ke sendMessage teks seperti biasa — cek tidak pernah gagal gara-gara kartu.
+CAPTION_LIMIT = 1024
+_CARD_SYMBOLS = {"bitcoin": "BTC", "solana": "SOL",
+                 "apple-xstock": "AAPLx", "tesla-xstock": "TSLAx"}
+
+
+def _load_make_card():
+    """Import assets/make_card.py (di luar api/, ikut bundle via
+    vercel.json includeFiles). Kembalikan modul, atau None."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for base in (os.path.join(here, "..", "assets"),
+                 os.path.join(os.getcwd(), "assets")):
+        path = os.path.normpath(os.path.join(base, "make_card.py"))
+        if os.path.isfile(path):
+            spec = importlib.util.spec_from_file_location(
+                "tracklizard_make_card", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    return None
+
+
+def build_card_png(result):
+    """Verdict result -> byte PNG kartu (desain user), atau None.
+    Logika harga/change sama seperti driver polling lama (poll_test.py):
+    ambil dari evidence, kalau tidak ada, satu call simple_price."""
+    mc = _load_make_card()
+    if mc is None:
+        return None
+    coin = (result.get("assertion") or {}).get("coin")
+    evs = result.get("evidence") or []
+    price_ev = next((e for e in evs if e.get("metric") == "price_usd"), None)
+    chg_ev = next((e for e in evs
+                   if e.get("metric") == "price_change_24h_pct"), None)
+    live_price = price_ev["live_value"] if price_ev else None
+    chg = chg_ev["live_value"] if chg_ev else None
+    if (live_price is None or chg is None) and coin:
+        try:
+            sp = engine.CoinGeckoClient(mock=False).simple_price([coin])
+            entry = sp.get(coin) or {}
+            if live_price is None and isinstance(entry.get("usd"),
+                                                 (int, float)):
+                live_price = entry["usd"]
+            if chg is None:
+                chg = entry.get("usd_24h_change")
+        except Exception:
+            pass
+    sym = _CARD_SYMBOLS.get(coin, (coin or "-").upper())
+    if isinstance(live_price, (int, float)):
+        price = ("%s live: $%s" % (sym, f"{live_price:,.0f}")
+                 if live_price >= 1000 else
+                 "%s live: $%s" % (sym, f"{live_price:,.2f}"))
+    else:
+        price = "No live price"
+    change = ("24h: %+.2f%%" % chg if isinstance(chg, (int, float))
+              else "24h: n/a")
+    tmp = os.path.join(tempfile.gettempdir(),
+                       "tracklizard-card-%s.png" % uuid.uuid4().hex[:8])
+    try:
+        mc.make_card(result["verdict"], result["claim"], price, change,
+                     "CoinGecko", int(round(result["confidence"] * 100)),
+                     tmp)
+        with open(tmp, "rb") as f:
+            return f.read()
+    except Exception:
+        return None
+    finally:
+        try:
+            os.remove(tmp)
+        except Exception:
+            pass
+
+
+def format_photo_caption(result, lang, state=None, new_badges=None):
+    """Teks vonis sebagai caption foto (batas Telegram 1024 karakter).
+    Isinya sama dengan format_reply; kalau kepanjangan, baris bukti
+    dibuang lalu penjelasan dipotong (teks penjelasan sudah di-escape
+    jadi aman dipotong)."""
+    text, _ = format_reply(result, lang, state, new_badges)
+    if len(text) <= CAPTION_LIMIT:
+        return text
+    claim = result["claim"]
+    if len(claim) > 300:
+        claim = claim[:297] + "..."
+    claim = html.escape(claim)
+    v = result["verdict"]
+    disp = VERDICT_I18N.get(v, {}).get(lang, v)
+    expl = (result["explanation_id"] if lang == "id"
+            else result["explanation_en"])
+    expl = html.escape(expl)
+    note = t(lang, "expl_note")
+    if note:
+        expl += "\n" + html.escape(note)
+    lines = [
+        "<b>%s</b>" % html.escape(t(lang, "result_title")),
+        "",
+        "%s: “%s”" % (html.escape(t(lang, "claim")), claim),
+        "%s: <b>%s</b> %s (%s %d%%)"
+        % (html.escape(t(lang, "verdict")), html.escape(disp),
+           EMOJI.get(v, ""), html.escape(t(lang, "confidence")),
+           int(round(result["confidence"] * 100))),
+        "",
+        expl,
+        "",
+        "%s (mode %s)" % (CREDIT, result["api_mode"]),
+    ]
+    if state is not None:
+        lvl = level_for_xp(state["xp"])
+        into = state["xp"] % XP_PER_LEVEL
+        lines.append("")
+        lines.append(t(lang, "xp_earned")
+                     % (XP_PER_CHECK, lvl, into, XP_PER_LEVEL))
+        for b in (new_badges or []):
+            lines.append(t(lang, "badge_new")
+                         % (b["emoji"], html.escape(badge_name(b, lang))))
+    text = "\n".join(lines)
+    while len(text) > CAPTION_LIMIT and len(expl) > 1:
+        cut = len(text) - CAPTION_LIMIT + 1
+        expl = expl[:-cut] if cut < len(expl) else ""
+        if expl:
+            expl = expl.rstrip() + "…"
+        lines[5] = expl
+        text = "\n".join(lines)
+    return text[:CAPTION_LIMIT]
+
+
+def try_send_card(chat_id, result, lang, state, new_badges):
+    """Kartu vonis -> payload sendPhoto, atau None (fallback ke teks).
+    Syarat: STORE harus BlobStore (token + store_base terpasang)."""
+    if not isinstance(STORE, BlobStore):
+        return None
+    try:
+        png = build_card_png(result)
+        if not png:
+            return None
+        ts = int(datetime.now(timezone.utc).timestamp())
+        key = "tracklizard/cards/%s-%d.png" % (chat_id, ts)
+        url = STORE.put_blob(key, png, "image/png")
+        if not url:
+            return None
+    except Exception:
+        return None
+    _, markup = format_reply(result, lang, state, new_badges)
+    payload = {"method": "sendPhoto", "chat_id": chat_id, "photo": url,
+               "caption": format_photo_caption(result, lang, state,
+                                               new_badges),
+               "parse_mode": "HTML"}
+    if markup:
+        payload["reply_markup"] = markup
+    return payload
+
+
 def next_badge_info(state, lang):
     """Badge terkunci berikutnya + sisa syaratnya, atau ''."""
     need_map = {"first": (1, "checks"), "hunter10": (10, "checks"),
@@ -882,24 +1063,29 @@ def handle_update(update, mock=False):
         return payload
 
     def do_check(claim_text):
-        """Cek klaim + catat XP. Kembalikan (teks, markup)."""
+        """Cek klaim + catat XP. Kembalikan payload Telegram: kartu foto
+        (sendPhoto) kalau bisa dibuat + diunggah, kalau tidak, teks vonis
+        (sendMessage) seperti biasa."""
         try:
             result = verify_claim(claim_text, mock=mock)
         except Exception:
-            return t(lang, "error"), None
+            return send(t(lang, "error"))
         try:
             state, new_badges = record_check(chat_id)
         except Exception:
             state, new_badges = None, []
-        return format_reply(result, lang, state, new_badges)
+        card = try_send_card(chat_id, result, lang, state, new_badges)
+        if card:
+            return card
+        reply, markup = format_reply(result, lang, state, new_badges)
+        return send(reply, markup)
 
     if not text:
         return send(t(lang, "no_text"))
 
     if cmd is None:
         # Pesan biasa -> cek langsung.
-        reply, markup = do_check(text)
-        return send(reply, markup)
+        return do_check(text)
 
     if cmd == "start":
         reply = t(lang, "welcome") + "\n\n" + t(lang, "xp_note")
@@ -909,8 +1095,7 @@ def handle_update(update, mock=False):
         if not arg:
             reply = t(lang, "check_usage")
             return send(reply)
-        reply, markup = do_check(arg)
-        return send(reply, markup)
+        return do_check(arg)
     elif cmd == "search":
         if not arg:
             reply = t(lang, "search_usage")
