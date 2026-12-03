@@ -1,7 +1,7 @@
 {
   "product": "Long Tail Claim Verifier v1",
   "credit": "Data by Coingecko API",
-  "generated_at_utc": "2026-12-02T12:37:38.279583+00:00",
+  "generated_at_utc": "2026-12-03T07:00:59.227487+00:00",
   "api_mode": "pro",
   "api_calls_made": [
     "GET /simple/price?ids=apple-xstock%2Cbitcoin%2Csolana%2Ctesla-xstock&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true",
@@ -28,18 +28,18 @@
       },
       "verdict": "BENAR",
       "confidence": 0.9,
-      "explanation_id": "Harga live bitcoin adalah $59,944, sedangkan klaim menyebut di atas $50,000.",
-      "explanation_en": "Live price of bitcoin is $59,944, while the claim says above $50,000.",
+      "explanation_id": "Harga live bitcoin adalah $56,941, sedangkan klaim menyebut di atas $50,000.",
+      "explanation_en": "Live price of bitcoin is $56,941, while the claim says above $50,000.",
       "evidence": [
         {
           "metric": "price_usd",
-          "live_value": 59944,
+          "live_value": 56941,
           "claimed_value": 50000.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.277541+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227206+00:00"
     },
     {
       "id": "C02",
@@ -54,18 +54,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.9,
-      "explanation_id": "Harga live solana adalah $72.42, sedangkan klaim menyebut di bawah $1.00.",
-      "explanation_en": "Live price of solana is $72.42, while the claim says below $1.00.",
+      "explanation_id": "Harga live solana adalah $67.67, sedangkan klaim menyebut di bawah $1.00.",
+      "explanation_en": "Live price of solana is $67.67, while the claim says below $1.00.",
       "evidence": [
         {
           "metric": "price_usd",
-          "live_value": 72.42,
+          "live_value": 67.67,
           "claimed_value": 1.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279193+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227293+00:00"
     },
     {
       "id": "C03",
@@ -80,18 +80,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.9,
-      "explanation_id": "Perubahan harga bitcoin 24 jam terakhir adalah -1.95%, klaim menyebut naik 50.0%.",
-      "explanation_en": "bitcoin changed -1.95% in the last 24h, claim says up 50.0%.",
+      "explanation_id": "Perubahan harga bitcoin 24 jam terakhir adalah -4.81%, klaim menyebut naik 50.0%.",
+      "explanation_en": "bitcoin changed -4.81% in the last 24h, claim says up 50.0%.",
       "evidence": [
         {
           "metric": "price_change_24h_pct",
-          "live_value": -1.95,
+          "live_value": -4.81,
           "claimed_value": 50.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279231+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227323+00:00"
     },
     {
       "id": "C04",
@@ -116,7 +116,7 @@
           "api_call": "GET /api/v3/coins/markets?vs_currency=usd&ids=bitcoin&price_change_percentage=24h"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279267+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227348+00:00"
     },
     {
       "id": "C05",
@@ -130,18 +130,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.85,
-      "explanation_id": "Perubahan harga solana 24 jam terakhir adalah -1.87%, klaim menyebut harga naik.",
-      "explanation_en": "solana changed -1.87% in the last 24h, claim says price went up.",
+      "explanation_id": "Perubahan harga solana 24 jam terakhir adalah -6.47%, klaim menyebut harga naik.",
+      "explanation_en": "solana changed -6.47% in the last 24h, claim says price went up.",
       "evidence": [
         {
           "metric": "price_change_24h_pct",
-          "live_value": -1.87,
+          "live_value": -6.47,
           "claimed_value": "up",
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279298+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227362+00:00"
     },
     {
       "id": "C06",
@@ -156,18 +156,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.9,
-      "explanation_id": "Harga live AAPLx adalah $354.73, sedangkan klaim menyebut di atas $10,000.",
-      "explanation_en": "Live price of AAPLx is $354.73, while the claim says above $10,000.",
+      "explanation_id": "Harga live AAPLx adalah $351.08, sedangkan klaim menyebut di atas $10,000.",
+      "explanation_en": "Live price of AAPLx is $351.08, while the claim says above $10,000.",
       "evidence": [
         {
           "metric": "price_usd",
-          "live_value": 354.73,
+          "live_value": 351.08,
           "claimed_value": 10000.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=apple-xstock&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279332+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227376+00:00"
     },
     {
       "id": "C07",
@@ -182,18 +182,18 @@
       },
       "verdict": "BENAR",
       "confidence": 0.9,
-      "explanation_id": "Market cap live bitcoin adalah $1.21T, sedangkan klaim menyebut di atas $1.00T.",
-      "explanation_en": "Live market cap of bitcoin is $1.21T, while the claim says above $1.00T.",
+      "explanation_id": "Market cap live bitcoin adalah $1.15T, sedangkan klaim menyebut di atas $1.00T.",
+      "explanation_en": "Live market cap of bitcoin is $1.15T, while the claim says above $1.00T.",
       "evidence": [
         {
           "metric": "market_cap_usd",
-          "live_value": 1205877186178.6763,
+          "live_value": 1145273359365.5354,
           "claimed_value": 1000000000000.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279380+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227395+00:00"
     },
     {
       "id": "C08",
@@ -208,18 +208,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.9,
-      "explanation_id": "Harga live TSLAx adalah $421.28, sedangkan klaim menyebut di bawah $10.00.",
-      "explanation_en": "Live price of TSLAx is $421.28, while the claim says below $10.00.",
+      "explanation_id": "Harga live TSLAx adalah $423.96, sedangkan klaim menyebut di bawah $10.00.",
+      "explanation_en": "Live price of TSLAx is $423.96, while the claim says below $10.00.",
       "evidence": [
         {
           "metric": "price_usd",
-          "live_value": 421.28,
+          "live_value": 423.96,
           "claimed_value": 10.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=tesla-xstock&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279411+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227410+00:00"
     },
     {
       "id": "C09",
@@ -234,18 +234,18 @@
       },
       "verdict": "BENAR",
       "confidence": 0.9,
-      "explanation_id": "Market cap live solana adalah $42.91B, sedangkan klaim menyebut di atas $10.00B.",
-      "explanation_en": "Live market cap of solana is $42.91B, while the claim says above $10.00B.",
+      "explanation_id": "Market cap live solana adalah $40.13B, sedangkan klaim menyebut di atas $10.00B.",
+      "explanation_en": "Live market cap of solana is $40.13B, while the claim says above $10.00B.",
       "evidence": [
         {
           "metric": "market_cap_usd",
-          "live_value": 42914238768.25369,
+          "live_value": 40127602499.17878,
           "claimed_value": 10000000000.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279450+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227424+00:00"
     },
     {
       "id": "C10",
@@ -259,18 +259,18 @@
       },
       "verdict": "SALAH",
       "confidence": 0.9,
-      "explanation_id": "Harga live bitcoin adalah $59,944, klaim menyebut $100,000.",
-      "explanation_en": "Live price of bitcoin is $59,944, claim says $100,000.",
+      "explanation_id": "Harga live bitcoin adalah $56,941, klaim menyebut $100,000.",
+      "explanation_en": "Live price of bitcoin is $56,941, claim says $100,000.",
       "evidence": [
         {
           "metric": "price_usd",
-          "live_value": 59944,
+          "live_value": 56941,
           "claimed_value": 100000.0,
           "source": "Data by Coingecko API",
           "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
         }
       ],
-      "checked_at_utc": "2026-12-02T12:37:38.279490+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227445+00:00"
     },
     {
       "id": "C11",
@@ -285,7 +285,7 @@
       "explanation_id": "Klaim ini tidak bisa dicek dari data pasar live (prediksi/opini, atau polanya belum didukung v1).",
       "explanation_en": "This claim cannot be checked against live market data (prediction/opinion, or pattern not yet supported in v1).",
       "evidence": [],
-      "checked_at_utc": "2026-12-02T12:37:38.279524+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227461+00:00"
     },
     {
       "id": "C12",
@@ -300,7 +300,7 @@
       "explanation_id": "Klaim ini tidak bisa dicek dari data pasar live (prediksi/opini, atau polanya belum didukung v1).",
       "explanation_en": "This claim cannot be checked against live market data (prediction/opinion, or pattern not yet supported in v1).",
       "evidence": [],
-      "checked_at_utc": "2026-12-02T12:37:38.279548+00:00"
+      "checked_at_utc": "2026-12-03T07:00:59.227469+00:00"
     }
   ]
 }
