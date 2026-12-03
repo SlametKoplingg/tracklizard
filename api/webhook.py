@@ -954,6 +954,10 @@ SITE_FILES = {
     "app.js": "text/javascript; charset=utf-8",
     "styles.css": "text/css; charset=utf-8",
     "feed.json": "application/json; charset=utf-8",
+    "logo.png": "image/png",
+    "fonts/Bebas-Regular.ttf": "font/ttf",
+    "fonts/Roboto-Regular.ttf": "font/ttf",
+    "fonts/Roboto-Bold.ttf": "font/ttf",
 }
 
 
