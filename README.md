@@ -20,7 +20,7 @@ profile - See your XP, level, and badges
 Pesan teks biasa juga dicek langsung. `/claim` sengaja TIDAK
 diimplementasikan (dicoret user); kalau dikirim, bot mengarahkan ke
 `/check`. Bahasa balasan mengikuti pilihan `/lang`; kalau belum
-dipilih, ikut bahasa klaim (default Indonesia). Penjelasan vonis
+dipilih, default Inggris. Penjelasan vonis
 berasal dari engine (ID + EN di v1); untuk ZH/JA tampil penjelasan
 EN + catatan.
 

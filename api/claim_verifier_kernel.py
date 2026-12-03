@@ -249,8 +249,12 @@ def extract_assertion(claim):
     """Klaim teks -> assertion terstruktur, atau None (tidak bisa dicek)."""
     text = claim["text"]
     low = text.lower()
-    hints = UNVERIFIABLE_HINTS_ID if claim["lang"] == "id" \
-        else UNVERIFIABLE_HINTS_EN
+    # Petunjuk prediksi/opini dicek dua bahasa sekaligus (ID + EN):
+    # engine ini bilingual — semua pola ekstraksi cocok untuk kedua
+    # bahasa — jadi tidak ada lagi deteksi bahasa klaim. Field "lang"
+    # di dict klaim hanya metadata (default "en"), tidak memengaruhi
+    # parsing (keputusan user 2 Des ~21:48 WIB: default Inggris).
+    hints = UNVERIFIABLE_HINTS_ID + UNVERIFIABLE_HINTS_EN
     if any(h in low for h in hints):
         return {"kind": "unverifiable",
                 "reason": "prediction_or_opinion"}

@@ -16,8 +16,8 @@ Perintah (final, user 2 Des 20:14 WIB — /claim TIDAK dipakai):
   /start, /help, /check <klaim>, /search <kata kunci>, /feed, /lang <kode>,
   /profile
 Pesan teks biasa juga dicek langsung. Bahasa balasan: EN/ID/ZH/JA
-(pilihan per chat via /lang; kalau belum dipilih, ikut bahasa klaim,
-default Indonesia).
+(pilihan per chat via /lang; kalau belum dipilih, default Inggris —
+keputusan user 2 Des ~21:48 WIB).
 
 Gamifikasi (user 2 Des 20:16 WIB): tiap cek berhasil +10 XP, naik level
 tiap 100 XP, badge otomatis (cek pertama, 10/50/100 cek, streak 3/7
@@ -555,19 +555,6 @@ def set_lang(chat_id, code):
     STORE.save_user(chat_id, st)
 
 
-ID_MARKERS = ("di atas", "di bawah", "harga", "naik", "turun", "dalam",
-              "bulan", "tahun", "akan", "adalah", "miliar", "triliun",
-              "juta", "nomor", "berdasarkan", "paling", "terbaik",
-              "mencapai", "saham", "tokenisasi")
-
-
-def detect_lang(text):
-    low = (text or "").lower()
-    if any(m in low for m in ID_MARKERS):
-        return "id"
-    return "en"
-
-
 def resolve_lang(chat_id, text=None, is_claim=False):
     """Bahasa balasan: pilihan /lang menang; kalau belum dipilih, default
     ENGLISH (keputusan user 2 Des ~21:48 WIB — dulu default Indonesia +
@@ -668,7 +655,10 @@ def format_search(feed, keyword, lang):
 # ---------------------------------------------------------------- engine
 def verify_claim(text, mock=False):
     """Jalankan engine untuk satu klaim teks. Kembalikan dict vonis."""
-    claim = {"id": "T1", "lang": detect_lang(text), "text": text}
+    # "lang" di sini hanya metadata (default Inggris); engine tidak
+    # lagi mendeteksi bahasa klaim — petunjuk prediksi/opini dicek
+    # dua bahasa sekaligus di extract_assertion (lihat kernel).
+    claim = {"id": "T1", "lang": "en", "text": text}
     assertion = engine.extract_assertion(claim)
     client = engine.CoinGeckoClient(mock=mock)
     live, markets_by_id = {}, {}
@@ -876,7 +866,7 @@ def handle_update(update, mock=False):
             return None
     cmd, arg = parse_command(text)
     # Bahasa balasan: pilihan /lang menang; kalau belum dipilih,
-    # perintah (tanpa klaim) default Indonesia, klaim ikut bahasa klaim.
+    # default Inggris (keputusan user 2 Des ~21:48 WIB).
     if cmd is None and text:
         lang = resolve_lang(chat_id, text, is_claim=True)
     elif cmd == "check" and arg:
