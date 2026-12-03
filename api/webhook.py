@@ -829,13 +829,15 @@ def _import_make_card(path):
 def _load_make_card():
     """Import make_card.py (di luar api/, ikut bundle via
     vercel.json includeFiles). Pilih salinan yang duduk di sebelah
-    file aset kartu (card-background.jpg, logo.png, fonts/) — di
-    repo, salinan lengkapnya ada di bot/assets/, sementara
-    assets/ atas hanya berisi make_card.py tanpa aset. Kalau tidak
-    ada salinan lengkap, pakai salinan mana pun yang ada.
+    file aset kartu (card-background.jpg, logo.png, fonts/).
+    Urutan cari: api/assets/ dulu (sebelah file ini — pola yang
+    sama seperti api/site/, dijamin ikut bundle), lalu
+    ../bot/assets, ../assets, lalu fallback berbasis cwd. Kalau
+    tidak ada salinan lengkap, pakai salinan mana pun yang ada.
     Kembalikan modul, atau None."""
     here = os.path.dirname(os.path.abspath(__file__))
-    bases = (os.path.join(here, "..", "bot", "assets"),
+    bases = (os.path.join(here, "assets"),
+             os.path.join(here, "..", "bot", "assets"),
              os.path.join(here, "..", "assets"),
              os.path.join(os.getcwd(), "bot", "assets"),
              os.path.join(os.getcwd(), "assets"))
