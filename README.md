@@ -1,4 +1,4 @@
-# agenttrueai — Long Tail Claim Verifier (tracklizard)
+# tracklizard — Long Tail Claim Verifier
 
 An AI agent that verifies crypto claims against live CoinGecko data. Send any
 claim — the agent checks it against real market data and returns a verdict
