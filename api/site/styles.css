@@ -90,7 +90,7 @@ body::after{
 }
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.brand strong{font-family:var(--font-display);font-weight:400;font-size:1.55rem;letter-spacing:.06em;line-height:1;display:block;color:#fff}
+.brand strong{font-family:var(--font-body);font-weight:700;font-size:1.55rem;letter-spacing:.06em;line-height:1;display:block;color:#fff}
 .brand-sub{display:block;font-size:.76rem;color:var(--muted);letter-spacing:.04em}
 /* Brand logo image (replaces the old green checkmark .brand-mark box).
    Pulse glow adapted to the cyan accent so it fits the dark theme. */
@@ -353,7 +353,7 @@ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba
   border-image:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent) 1;
 }
 .footer-inner p{margin:0 0 10px;color:#aab5ca}
-.footer-inner strong{color:#fff;font-family:var(--font-display);font-weight:400;font-size:1.25rem;letter-spacing:.06em}
+.footer-inner strong{color:#fff;font-family:var(--font-body);font-weight:700;font-size:1.25rem;letter-spacing:.06em}
 .footer-note{font-size:.82rem;color:#6f7b91!important}
 
 /* ===== Scroll reveal (class "js" is set in <head>) ===== */
