@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Tail Claim Verifier — Check Crypto Claims with Live Data</title>
+  <meta name="description" content="Crypto claim verifier agent: paste a claim, check live numbers from CoinGecko, and get a verdict — TRUE / FALSE / MISLEADING / UNVERIFIABLE — with the evidence.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <div>
+          <strong>Long Tail Claim Verifier</strong>
+          <span class="brand-sub">Crypto claim verifier agent</span>
+        </div>
+      </div>
+      <span class="hackathon-badge">CoinGecko “Long Tail” Hackathon · Track AI Agents</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Don't trust a crypto claim before checking the data.</h1>
+      <p class="lede">
+        This agent checks claims about price, market cap, 24h change, and rank
+        directly against live CoinGecko data — then gives a verdict with
+        evidence, every number linked to the API call that produced it.
+      </p>
+      <div class="stats" id="stats" aria-live="polite">
+        <div class="stat"><span class="stat-num" id="stat-total">–</span><span class="stat-label">claims checked</span></div>
+        <div class="stat stat-benar"><span class="stat-num" id="stat-benar">–</span><span class="stat-label">TRUE</span></div>
+        <div class="stat stat-salah"><span class="stat-num" id="stat-salah">–</span><span class="stat-label">FALSE</span></div>
+        <div class="stat stat-menyesatkan"><span class="stat-num" id="stat-menyesatkan">–</span><span class="stat-label">MISLEADING</span></div>
+        <div class="stat stat-tdv"><span class="stat-num" id="stat-tdv">–</span><span class="stat-label">UNVERIFIABLE</span></div>
+      </div>
+      <p class="feed-meta" id="feed-meta">Loading feed…</p>
+    </section>
+
+    <section class="checker" id="cek-klaim" aria-labelledby="checker-title">
+      <h2 id="checker-title">Check your own claim</h2>
+      <p class="section-note">
+        Paste a claim or an X post — for example “Bitcoin price is above $50,000” or
+        “Solana is up 20% in 24 hours”.
+      </p>
+      <form id="check-form">
+        <label class="visually-hidden" for="claim-input">Claim to check</label>
+        <textarea id="claim-input" rows="3" maxlength="500"
+          placeholder="Example: Bitcoin price is above $50,000"></textarea>
+        <button type="submit" class="btn-primary">Check claim</button>
+      </form>
+      <div class="checker-result" id="checker-result" hidden>
+        <strong>Live checking is not active on this static page yet.</strong>
+        <p>
+          Live verdicts run in the engine in the Kaggle kernel
+          (<a href="https://www.kaggle.com/code/slametkoplingg/long-tail-claim-verifier-v1" target="_blank" rel="noopener">Long Tail Claim Verifier v1</a>),
+          not in the browser. The feed below is from the latest kernel run.
+          Live checker integration is coming — see “How it works”.
+        </p>
+      </div>
+    </section>
+
+    <section class="feed" id="feed" aria-labelledby="feed-title">
+      <div class="feed-head">
+        <h2 id="feed-title">Verified claims feed</h2>
+        <div class="filters" role="group" aria-label="Filter by verdict">
+          <button class="filter-btn active" data-filter="ALL">All</button>
+          <button class="filter-btn" data-filter="BENAR">TRUE</button>
+          <button class="filter-btn" data-filter="SALAH">FALSE</button>
+          <button class="filter-btn" data-filter="MENYESATKAN">MISLEADING</button>
+          <button class="filter-btn" data-filter="TIDAK_DAPAT_DIVERIFIKASI">UNVERIFIABLE</button>
+        </div>
+      </div>
+      <p class="section-note" id="feed-empty" hidden>No claims with this verdict in this feed.</p>
+      <div class="cards" id="cards"></div>
+      <p class="feed-error" id="feed-error" hidden>Failed to load feed.json. Make sure feed.json is in the same folder as this page.</p>
+    </section>
+
+    <section class="how" id="cara-kerja" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li>
+          <strong>1. Paste a claim</strong>
+          <span>Paste a claim or an X post. The agent extracts a checkable assertion: a price threshold, market cap, 24h % change, price direction, or rank.</span>
+        </li>
+        <li>
+          <strong>2. Pull live data</strong>
+          <span>The engine calls the CoinGecko API (price, market cap, 24h change, rank) for the coin named — including tokenized stocks such as AAPLx and TSLAx.</span>
+        </li>
+        <li>
+          <strong>3. Verdict + evidence</strong>
+          <span>Every claim gets a verdict — TRUE / FALSE / MISLEADING / UNVERIFIABLE — a confidence score, an explanation in English, and evidence — every number linked to its API call.</span>
+        </li>
+        <li>
+          <strong>4. Feed 24/7</strong>
+          <span>The agent monitors and checks viral claims automatically, with no human editor. The feed above is a showcase of the engine.</span>
+        </li>
+      </ol>
+      <p class="section-note">
+        Claims that cannot be checked against market data — price predictions and
+        opinions — are judged UNVERIFIABLE, never guessed. Supported languages:
+        English and Indonesian (Mandarin and Japanese coming soon).
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>Data by CoinGecko API</strong></p>
+      <p>
+        Long Tail Claim Verifier — built for the CoinGecko “Long Tail” Hackathon (Superteam),
+        AI Agents track. Engine:
+        <a href="https://www.kaggle.com/code/slametkoplingg/long-tail-claim-verifier-v1" target="_blank" rel="noopener">Kaggle kernel</a>.
+        Built by Enryo (<a href="https://x.com/oxenryo" target="_blank" rel="noopener">@oxenryo</a>).
+      </p>
+      <p class="footer-note">Prices in the feed are a snapshot from when the kernel ran and may have changed by now.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

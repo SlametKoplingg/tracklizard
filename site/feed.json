@@ -1,0 +1,306 @@
+{
+  "product": "Long Tail Claim Verifier v1",
+  "credit": "Data by Coingecko API",
+  "generated_at_utc": "2026-12-02T12:37:38.279583+00:00",
+  "api_mode": "pro",
+  "api_calls_made": [
+    "GET /simple/price?ids=apple-xstock%2Cbitcoin%2Csolana%2Ctesla-xstock&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true",
+    "GET /coins/markets?vs_currency=usd&ids=apple-xstock%2Cbitcoin%2Csolana%2Ctesla-xstock&price_change_percentage=24h"
+  ],
+  "summary": {
+    "total": 12,
+    "benar": 4,
+    "salah": 6,
+    "menyesatkan": 0,
+    "tidak_dapat_diverifikasi": 2
+  },
+  "verdicts": [
+    {
+      "id": "C01",
+      "claim": "Harga Bitcoin di atas $50.000",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "price_threshold",
+        "coin": "bitcoin",
+        "token": "bitcoin",
+        "above": true,
+        "claimed": 50000.0
+      },
+      "verdict": "BENAR",
+      "confidence": 0.9,
+      "explanation_id": "Harga live bitcoin adalah $59,944, sedangkan klaim menyebut di atas $50,000.",
+      "explanation_en": "Live price of bitcoin is $59,944, while the claim says above $50,000.",
+      "evidence": [
+        {
+          "metric": "price_usd",
+          "live_value": 59944,
+          "claimed_value": 50000.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.277541+00:00"
+    },
+    {
+      "id": "C02",
+      "claim": "Harga Solana di bawah $1",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "price_threshold",
+        "coin": "solana",
+        "token": "solana",
+        "above": false,
+        "claimed": 1.0
+      },
+      "verdict": "SALAH",
+      "confidence": 0.9,
+      "explanation_id": "Harga live solana adalah $72.42, sedangkan klaim menyebut di bawah $1.00.",
+      "explanation_en": "Live price of solana is $72.42, while the claim says below $1.00.",
+      "evidence": [
+        {
+          "metric": "price_usd",
+          "live_value": 72.42,
+          "claimed_value": 1.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279193+00:00"
+    },
+    {
+      "id": "C03",
+      "claim": "Bitcoin naik lebih dari 50% dalam 24 jam terakhir",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "change_pct",
+        "coin": "bitcoin",
+        "token": "bitcoin",
+        "direction": "up",
+        "claimed_pct": 50.0
+      },
+      "verdict": "SALAH",
+      "confidence": 0.9,
+      "explanation_id": "Perubahan harga bitcoin 24 jam terakhir adalah -1.95%, klaim menyebut naik 50.0%.",
+      "explanation_en": "bitcoin changed -1.95% in the last 24h, claim says up 50.0%.",
+      "evidence": [
+        {
+          "metric": "price_change_24h_pct",
+          "live_value": -1.95,
+          "claimed_value": 50.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279231+00:00"
+    },
+    {
+      "id": "C04",
+      "claim": "Bitcoin adalah kripto nomor 1 berdasarkan market cap",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "rank",
+        "coin": "bitcoin",
+        "token": "bitcoin",
+        "claimed_rank": 1
+      },
+      "verdict": "BENAR",
+      "confidence": 0.95,
+      "explanation_id": "Peringkat market cap live bitcoin adalah #1, klaim menyebut #1.",
+      "explanation_en": "Live market cap rank of bitcoin is #1, claim says #1.",
+      "evidence": [
+        {
+          "metric": "market_cap_rank",
+          "live_value": 1,
+          "claimed_value": 1,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/coins/markets?vs_currency=usd&ids=bitcoin&price_change_percentage=24h"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279267+00:00"
+    },
+    {
+      "id": "C05",
+      "claim": "Harga Solana naik dalam 24 jam terakhir",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "direction",
+        "coin": "solana",
+        "token": "solana",
+        "direction": "up"
+      },
+      "verdict": "SALAH",
+      "confidence": 0.85,
+      "explanation_id": "Perubahan harga solana 24 jam terakhir adalah -1.87%, klaim menyebut harga naik.",
+      "explanation_en": "solana changed -1.87% in the last 24h, claim says price went up.",
+      "evidence": [
+        {
+          "metric": "price_change_24h_pct",
+          "live_value": -1.87,
+          "claimed_value": "up",
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279298+00:00"
+    },
+    {
+      "id": "C06",
+      "claim": "Harga saham tokenisasi Apple (AAPLx) di atas $10.000",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "price_threshold",
+        "coin": "apple-xstock",
+        "token": "AAPLx",
+        "above": true,
+        "claimed": 10000.0
+      },
+      "verdict": "SALAH",
+      "confidence": 0.9,
+      "explanation_id": "Harga live AAPLx adalah $354.73, sedangkan klaim menyebut di atas $10,000.",
+      "explanation_en": "Live price of AAPLx is $354.73, while the claim says above $10,000.",
+      "evidence": [
+        {
+          "metric": "price_usd",
+          "live_value": 354.73,
+          "claimed_value": 10000.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=apple-xstock&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279332+00:00"
+    },
+    {
+      "id": "C07",
+      "claim": "Market cap Bitcoin di atas $1 triliun",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "market_cap",
+        "coin": "bitcoin",
+        "token": "bitcoin",
+        "above": true,
+        "claimed": 1000000000000.0
+      },
+      "verdict": "BENAR",
+      "confidence": 0.9,
+      "explanation_id": "Market cap live bitcoin adalah $1.21T, sedangkan klaim menyebut di atas $1.00T.",
+      "explanation_en": "Live market cap of bitcoin is $1.21T, while the claim says above $1.00T.",
+      "evidence": [
+        {
+          "metric": "market_cap_usd",
+          "live_value": 1205877186178.6763,
+          "claimed_value": 1000000000000.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279380+00:00"
+    },
+    {
+      "id": "C08",
+      "claim": "Harga saham tokenisasi Tesla (TSLAx) di bawah $10",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "price_threshold",
+        "coin": "tesla-xstock",
+        "token": "TSLAx",
+        "above": false,
+        "claimed": 10.0
+      },
+      "verdict": "SALAH",
+      "confidence": 0.9,
+      "explanation_id": "Harga live TSLAx adalah $421.28, sedangkan klaim menyebut di bawah $10.00.",
+      "explanation_en": "Live price of TSLAx is $421.28, while the claim says below $10.00.",
+      "evidence": [
+        {
+          "metric": "price_usd",
+          "live_value": 421.28,
+          "claimed_value": 10.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=tesla-xstock&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279411+00:00"
+    },
+    {
+      "id": "C09",
+      "claim": "Market cap Solana di atas $10 miliar",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "market_cap",
+        "coin": "solana",
+        "token": "solana",
+        "above": true,
+        "claimed": 10000000000.0
+      },
+      "verdict": "BENAR",
+      "confidence": 0.9,
+      "explanation_id": "Market cap live solana adalah $42.91B, sedangkan klaim menyebut di atas $10.00B.",
+      "explanation_en": "Live market cap of solana is $42.91B, while the claim says above $10.00B.",
+      "evidence": [
+        {
+          "metric": "market_cap_usd",
+          "live_value": 42914238768.25369,
+          "claimed_value": 10000000000.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279450+00:00"
+    },
+    {
+      "id": "C10",
+      "claim": "Bitcoin price is $100,000",
+      "claim_lang": "en",
+      "assertion": {
+        "kind": "price_equal",
+        "coin": "bitcoin",
+        "token": "bitcoin",
+        "claimed": 100000.0
+      },
+      "verdict": "SALAH",
+      "confidence": 0.9,
+      "explanation_id": "Harga live bitcoin adalah $59,944, klaim menyebut $100,000.",
+      "explanation_en": "Live price of bitcoin is $59,944, claim says $100,000.",
+      "evidence": [
+        {
+          "metric": "price_usd",
+          "live_value": 59944,
+          "claimed_value": 100000.0,
+          "source": "Data by Coingecko API",
+          "api_call": "GET /api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true"
+        }
+      ],
+      "checked_at_utc": "2026-12-02T12:37:38.279490+00:00"
+    },
+    {
+      "id": "C11",
+      "claim": "Bitcoin akan mencapai $200.000 bulan depan",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "unverifiable",
+        "reason": "prediction_or_opinion"
+      },
+      "verdict": "TIDAK_DAPAT_DIVERIFIKASI",
+      "confidence": 0.55,
+      "explanation_id": "Klaim ini tidak bisa dicek dari data pasar live (prediksi/opini, atau polanya belum didukung v1).",
+      "explanation_en": "This claim cannot be checked against live market data (prediction/opinion, or pattern not yet supported in v1).",
+      "evidence": [],
+      "checked_at_utc": "2026-12-02T12:37:38.279524+00:00"
+    },
+    {
+      "id": "C12",
+      "claim": "Solana adalah proyek yang paling bagus",
+      "claim_lang": "id",
+      "assertion": {
+        "kind": "unverifiable",
+        "reason": "prediction_or_opinion"
+      },
+      "verdict": "TIDAK_DAPAT_DIVERIFIKASI",
+      "confidence": 0.55,
+      "explanation_id": "Klaim ini tidak bisa dicek dari data pasar live (prediksi/opini, atau polanya belum didukung v1).",
+      "explanation_en": "This claim cannot be checked against live market data (prediction/opinion, or pattern not yet supported in v1).",
+      "evidence": [],
+      "checked_at_utc": "2026-12-02T12:37:38.279548+00:00"
+    }
+  ]
+}
