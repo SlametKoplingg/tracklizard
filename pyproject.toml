@@ -1,0 +1,5 @@
+# Vercel Python entrypoint for the tracklizard Telegram webhook.
+# Vercel requires this declaration (PYTHON_ENTRYPOINT_NOT_FOUND otherwise):
+# the serverless function is api/webhook.py, handler class (BaseHTTPRequestHandler).
+[tool.vercel]
+entrypoint = "api.webhook:handler"
